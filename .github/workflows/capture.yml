@@ -80,8 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          fetch-depth: 0
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Download captured artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -153,16 +152,12 @@ jobs:
             echo "reason=${{ steps.decision.outputs.reason }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Verify existing release when capture is unchanged
+      - name: Report unchanged capture
         if: steps.effective_decision.outputs.should_release != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          RELEASE_REASON: ${{ steps.effective_decision.outputs.reason }}
         run: |
-          python3 scripts/render_release_notes.py \
-            --manifest manifest/latest.json \
-            --output out/latest-release-notes.md
-          ./scripts/verify_existing_release.sh manifest/latest.json out/latest-release-notes.md
-          echo "No release created: ${{ steps.effective_decision.outputs.reason }}. Existing release verified." >> "$GITHUB_STEP_SUMMARY"
+          echo "No release created: ${RELEASE_REASON}. Existing release assets were not downloaded." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prepare release package
         if: steps.effective_decision.outputs.should_release == 'true'

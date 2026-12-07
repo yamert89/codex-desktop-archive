@@ -8,12 +8,15 @@ PUBLISH_SCRIPT = ROOT / "scripts" / "publish_release.sh"
 
 
 class WorkflowPolicyTests(unittest.TestCase):
-    def test_skip_path_verifies_existing_release_assets(self):
+    def test_skip_path_does_not_download_existing_release_assets(self):
         workflow = CAPTURE_WORKFLOW.read_text(encoding="utf-8")
+        verify_section = workflow.split("  verify-release:", 1)[1].split("  publish:", 1)[0]
 
-        self.assertIn("Verify existing release when capture is unchanged", workflow)
+        self.assertIn("Report unchanged capture", workflow)
         self.assertIn("if: steps.effective_decision.outputs.should_release != 'true'", workflow)
-        self.assertIn("./scripts/verify_existing_release.sh manifest/latest.json out/latest-release-notes.md", workflow)
+        self.assertIn("Existing release assets were not downloaded.", workflow)
+        self.assertNotIn("verify_existing_release.sh", verify_section)
+        self.assertNotIn("gh release download", verify_section)
 
     def test_unchanged_manifest_without_release_still_publishes(self):
         workflow = CAPTURE_WORKFLOW.read_text(encoding="utf-8")
@@ -23,13 +26,13 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("release asset missing for unchanged manifest", workflow)
         self.assertIn("if: steps.effective_decision.outputs.should_release == 'true'", workflow)
 
-    def test_verify_release_checkout_keeps_read_credentials_for_tag_fetch(self):
+    def test_verify_release_checkout_does_not_persist_credentials(self):
         workflow = CAPTURE_WORKFLOW.read_text(encoding="utf-8")
         verify_section = workflow.split("  verify-release:", 1)[1].split("  publish:", 1)[0]
 
-        self.assertIn("fetch-depth: 0", verify_section)
-        self.assertIn("persist-credentials: true", verify_section)
-        self.assertIn("verify_existing_release.sh", verify_section)
+        self.assertNotIn("fetch-depth: 0", verify_section)
+        self.assertIn("persist-credentials: false", verify_section)
+        self.assertNotIn("persist-credentials: true", verify_section)
 
     def test_workflow_runs_on_ubuntu(self):
         workflow = CAPTURE_WORKFLOW.read_text(encoding="utf-8")

@@ -2,12 +2,12 @@
 
 ## Routine Operation
 
-The scheduled workflow runs daily at `06:17 UTC`. It can also be run manually with `workflow_dispatch`.
+The workflow is scheduled every 12 hours (`0 */12 * * *`, UTC). It can also be run manually with `workflow_dispatch`.
 
 Expected outcomes:
 
 - New ChatGPT Desktop Linux DEB version or artifact bytes: workflow publishes a new release.
-- Same package version and artifact bytes: workflow skips release creation after verifying the existing GitHub Release still matches `manifest/latest.json`.
+- Same package version and artifact bytes: workflow checks that the corresponding GitHub Release exists and skips release creation without downloading existing release assets. If the release is missing, it is recreated and fully verified during publication.
 - Verification failure: workflow fails and publishes nothing.
 
 The first successful Linux DEB run creates the first `chatgpt-deb-v<version>` release and writes `manifest/latest.json`.
@@ -20,6 +20,17 @@ Use GitHub Actions:
 2. Run `workflow_dispatch`.
 3. Inspect the workflow summary.
 4. If a release was created, verify the attached manifest and release notes.
+
+## Manual Release Verification
+
+To check the latest archived release's assets, attached manifest, release notes, and tag target, run from the repository root with GitHub CLI authentication:
+
+```bash
+python3 scripts/render_release_notes.py --manifest manifest/latest.json --output out/latest-release-notes.md
+./scripts/verify_existing_release.sh manifest/latest.json out/latest-release-notes.md
+```
+
+This downloads all release assets and increases their download counters. Routine captures with unchanged artifacts do not perform this check.
 
 ## Before Publicizing The Repository
 

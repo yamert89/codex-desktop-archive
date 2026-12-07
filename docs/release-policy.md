@@ -18,9 +18,9 @@ Release-triggering changes include:
 
 The workflow exits successfully without creating a release when all artifact identities match the latest manifest.
 
-Before it exits, the workflow verifies the existing GitHub Release against `manifest/latest.json`, including release assets, attached manifest, release notes, and tag target. A mismatch fails the workflow.
+Before it exits, the workflow checks that the corresponding GitHub Release exists without downloading its assets. If the release is missing, the workflow recreates it and fully verifies the uploaded assets during publication.
 
-This avoids daily duplicate releases without allowing silent release-asset drift.
+This avoids daily duplicate releases and repeated downloads of unchanged release assets. Routine captures do not detect drift in already-published assets; use `scripts/verify_existing_release.sh` for a manual integrity check as described in the [maintainer runbook](maintainer-runbook.md#manual-release-verification).
 
 ## Naming
 

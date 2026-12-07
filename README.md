@@ -91,7 +91,7 @@ The workflow does not install the package. It inspects DEB metadata and package 
 
 ## Release Policy
 
-The capture workflow runs once per day at `06:17 UTC` and can also be started manually with `workflow_dispatch`.
+The capture workflow is scheduled every 12 hours (`0 */12 * * *`, UTC) and can also be started manually with `workflow_dispatch`.
 
 The workflow creates a new release only when the captured artifact identity changes. It skips release creation when the current capture has the same package version, architecture set, source identity, and artifact hashes as the latest manifest.
 
@@ -99,7 +99,7 @@ Existing release assets are not silently overwritten. The workflow does not use 
 
 Publication is separated from capture and read-only verification. The final publish job is the only job with `contents: write`, and it re-inspects both DEB packages before publishing.
 
-Skipped captures still verify the already-published GitHub Release against `manifest/latest.json`, including asset hashes, attached manifest, release notes, and tag target.
+When a capture is unchanged, the workflow only checks that the corresponding GitHub Release exists and skips downloading its assets. A missing release is recreated. Uploaded assets are still downloaded and fully verified during publication; an existing release can be checked manually with `scripts/verify_existing_release.sh` (see the [maintainer runbook](docs/maintainer-runbook.md#manual-release-verification)).
 
 ## Limits
 
