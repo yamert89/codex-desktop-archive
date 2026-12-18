@@ -22,6 +22,10 @@ Before it exits, the workflow checks that the corresponding GitHub Release exist
 
 This avoids daily duplicate releases and repeated downloads of unchanged release assets. Routine captures do not detect drift in already-published assets; use `scripts/verify_existing_release.sh` for a manual integrity check as described in the [maintainer runbook](maintainer-runbook.md#manual-release-verification).
 
+## Release Retention
+
+After a successful capture on the default branch, the workflow keeps the 10 most recent GitHub releases by publication date and deletes older releases and their assets. Cleanup runs after successful publication or when publication is skipped because the current release already exists.
+
 ## Naming
 
 Preferred tag:

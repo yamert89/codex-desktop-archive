@@ -6,6 +6,8 @@ The Linux desktop app is available in preview for supported Debian and Ubuntu sy
 
 Each archived release is captured from official OpenAI-linked Linux DEB download URLs and published with SHA-256 hashes, package metadata, payload inventory, release notes, and a machine-readable manifest.
 
+The archive keeps the 10 most recently published GitHub releases and deletes older releases along with their downloadable assets.
+
 ## Quick Links
 
 - [Download archived ChatGPT Linux DEB releases](https://github.com/KonstantinMeleshkin/chatgpt-deb-archive/releases)
